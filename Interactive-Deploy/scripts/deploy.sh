@@ -279,6 +279,7 @@ show_summary() {
   print_line
   tty_out "${BOLD}Deployment Summary${RESET}\n"
   printf '%b' "$(printf '  %-20s %s\n' 'Environment' "$ENVIRONMENT")" >/dev/tty
+  printf '%b' "$(printf '  %-20s %s\n' 'Workspace' "$ENVIRONMENT")" >/dev/tty
   printf '%b' "$(printf '  %-20s %s\n' 'Project ID' "$PROJECT_ID")" >/dev/tty
   printf '%b' "$(printf '  %-20s %s\n' 'Region / Zone' "$REGION / $ZONE")" >/dev/tty
   printf '%b' "$(printf '  %-20s %s\n' 'Components' "$(join_by ', ' "${SELECTED_COMPONENTS[@]}")")" >/dev/tty
@@ -380,6 +381,20 @@ write_tfvars "$TFVARS_FILE"
 
 pushd "$ENV_DIR" >/dev/null
 terraform init
+
+# --- Terraform Workspace Management ---
+tty_out "\n${CYAN}📂 Setting up Terraform workspace: ${BOLD}${ENVIRONMENT}${RESET}\n"
+EXISTING_WS="$(terraform workspace list 2>/dev/null | sed 's/^[ *]*//')"
+if echo "$EXISTING_WS" | grep -qx "$ENVIRONMENT"; then
+  terraform workspace select "$ENVIRONMENT"
+  tty_out "${GREEN}  ✔ Switched to workspace '${ENVIRONMENT}'${RESET}\n"
+else
+  terraform workspace new "$ENVIRONMENT"
+  tty_out "${GREEN}  ✔ Created and switched to workspace '${ENVIRONMENT}'${RESET}\n"
+fi
+tty_out "${CYAN}  Active workspace: $(terraform workspace show)${RESET}\n"
+print_line
+
 terraform plan -out=tfplan
 
 CONFIRM_APPLY="false"

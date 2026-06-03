@@ -39,7 +39,8 @@ flowchart LR
   script --> env["Environment selection"]
   env --> region["Project and region prompts"]
   region --> components["Component selection"]
-  components --> plan["terraform init and terraform plan"]
+  components --> workspace["Workspace select/create"]
+  workspace --> plan["terraform init and terraform plan"]
   plan --> approve{"Apply confirmed?"}
   approve -- "yes" --> apply["terraform apply"]
   approve -- "no" --> stop["Plan saved and exit"]
@@ -96,6 +97,39 @@ Interactive-Deploy/
 - **Database**: Cloud SQL for PostgreSQL or MySQL with private service access.
 - **Storage**: versioned GCS bucket with selectable storage class.
 - **Bastion**: public SSH jump host for private workloads.
+
+## Terraform Workspaces
+
+The interactive deployer uses **Terraform workspaces** for state isolation across environments. When you select an environment (dev/staging/prod), the script automatically creates or switches to the matching workspace.
+
+```mermaid
+flowchart LR
+  subgraph workspaces["Terraform Workspaces"]
+    ws_dev["workspace: dev"]
+    ws_staging["workspace: staging"]
+    ws_prod["workspace: prod"]
+  end
+  ws_dev --> state_dev["dev.tfstate"]
+  ws_staging --> state_staging["staging.tfstate"]
+  ws_prod --> state_prod["prod.tfstate"]
+```
+
+### How it works
+- `make deploy` → selects environment → runs `terraform workspace select <env>` (or `terraform workspace new <env>`)
+- Each workspace maintains its own state file, so dev/staging/prod resources never collide
+- `terraform.workspace` is available inside `.tf` files — used in resource naming and labels
+- `make destroy` auto-selects the workspace before destroying
+
+### Manual workspace usage
+```bash
+cd environments/dev
+terraform init
+terraform workspace new dev        # first time
+terraform workspace select dev     # subsequent runs
+terraform plan
+terraform apply
+terraform workspace list           # see all workspaces
+```
 
 ## Usage Examples
 

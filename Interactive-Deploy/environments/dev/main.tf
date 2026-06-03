@@ -20,12 +20,16 @@ provider "google" {
 }
 
 locals {
+  # Use terraform.workspace to derive environment when using workspaces
+  env = coalesce(terraform.workspace != "default" ? terraform.workspace : null, var.environment)
+
   common_labels = {
     project     = var.project
-    environment = var.environment
+    environment = local.env
     managed_by  = "terraform"
     stack       = "interactive-deploy"
     repository  = "Terraform-GCP"
+    workspace   = terraform.workspace
   }
 }
 

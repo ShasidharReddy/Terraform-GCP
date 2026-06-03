@@ -129,6 +129,18 @@ ENV_DIR="$ENV_ROOT/$ENVIRONMENT"
 pushd "$ENV_DIR" >/dev/null
 terraform init
 
+# --- Terraform Workspace Management ---
+tty_out "\n${CYAN}📂 Selecting Terraform workspace: ${BOLD}${ENVIRONMENT}${RESET}\n"
+EXISTING_WS="$(terraform workspace list 2>/dev/null | sed 's/^[ *]*//')"
+if echo "$EXISTING_WS" | grep -qx "$ENVIRONMENT"; then
+  terraform workspace select "$ENVIRONMENT"
+  tty_out "${GREEN}  ✔ Switched to workspace '${ENVIRONMENT}'${RESET}\n"
+else
+  tty_out "${YELLOW}  ⚠ Workspace '${ENVIRONMENT}' does not exist. Nothing to destroy.${RESET}\n"
+  popd >/dev/null
+  exit 0
+fi
+
 STATE_LIST="$(terraform state list 2>/dev/null || true)"
 STATE_HAS_COMPUTE="false"
 STATE_HAS_GKE="false"
