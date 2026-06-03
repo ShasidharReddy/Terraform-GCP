@@ -17,6 +17,7 @@ A hands-on Terraform + Google Cloud learning repository that moves from installa
 ## Table of Contents
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Interactive Deploy](#interactive-deploy)
 - [Learning Path](#learning-path)
 - [Terraform Workflow](#terraform-workflow)
 - [GCP Architecture](#gcp-architecture)
@@ -78,6 +79,16 @@ terraform plan -var="project_id=YOUR_PROJECT_ID"
 terraform apply -var="project_id=YOUR_PROJECT_ID"
 terraform destroy -var="project_id=YOUR_PROJECT_ID"
 ```
+
+## Interactive Deploy
+For a guided GCP infrastructure workflow, use [`Interactive-Deploy/`](Interactive-Deploy/). It includes interactive deploy, destroy, and validate scripts plus reusable Terraform modules for VPC, compute, GKE, Cloud SQL, storage, and bastion access.
+
+```bash
+cd Interactive-Deploy
+make deploy
+```
+
+See [`Interactive-Deploy/README.md`](Interactive-Deploy/README.md) for the full walkthrough and architecture diagrams.
 
 ## Learning Path
 ```mermaid
